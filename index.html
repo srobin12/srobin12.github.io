@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Job Loss in Oregon 2020-2025</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f4;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background-color: #333;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+    main {
+      display: flex;
+      justify-content: space-between;
+      padding: 20px;
+    }
+    .filters {
+      margin-bottom: 10px;
+    }
+    .timeline {
+      position: relative;
+      width: 70%;
+      padding: 20px 0;
+    }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 25px;
+      width: 4px;
+      background: #007BFF;
+    }
+    .timeline-item {
+      position: relative;
+      margin-left: 50px;
+      margin-bottom: 40px;
+    }
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      top: 5px;
+      left: -25px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #007BFF;
+      border: 3px solid white;
+      box-shadow: 0 0 0 3px #007BFF;
+      z-index: 1;
+    }
+    .timeline-content {
+      background: white;
+      padding: 10px;
+      border-radius: 5px;
+      display: inline-block;
+      max-width: 90%;
+    }
+    .counter-box {
+      width: 25%;
+      padding: 20px;
+      background-color: white;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+      height: fit-content;
+      position: sticky;
+      top: 100px;
+    }
+    .counter-box h2 {
+      margin-top: 0;
+    }
+    .counter {
+      font-size: 36px;
+      color: #007BFF;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Job Loss in Oregon 2020-2025</h1>
+  </header>
+  <main>
+    <div class="timeline">
+      <div class="filters">
+        <input type="text" id="searchInput" placeholder="Search by company or location..." />
+        <select id="yearFilter">
+          <option value="">All Years</option>
+        </select>
+        <select id="typeFilter">
+          <option value="">All Types</option>
+        </select>
+      </div>
+      <h2>Timeline of Events</h2>
+      <div id="timelineContainer"></div>
+      <button id="loadMore">Load More</button>
+    </div>
+    <div class="counter-box">
+      <h2>Total Jobs Lost</h2>
+      <div class="counter" id="jobCounter">0</div>
+    </div>
+  </main>
+
+  <script>
+    const timelineData = [
+     { date: "2019-01-19", title: "NORPAC Foods Inc. - Corporate", description: "Salem — 38 affected — Permanent closure" },
+{ date: "2020-01-12", title: "NORPAC FOODS - Salem Repack", description: "Salem — 458 affected — Large Layoff - 10 or more workers" },
+{ date: "2020-02-03", title: "moovel North America", description: "Portland — 47 affected — Large Layoff - 10 or more workers" },
+{ date: "2020-03-01", title: "Kimpton Hotel Vintage Portland", description: "Portland — 94 affected — Large Layoff - 10 or more workers" },
+{ date: "2020-03-07", title: "Adventist Health Tillamook", description: "Tillamook — 14 affected — Permanent closure" },
+{ date: "2020-03-13", title: "Kimpton Hotel Monaco Portland", description: "Portland — 147 affected — Large Layoff - 10 or more workers" },
+{ date: "2020-03-13", title: "Kimpton Riverplace Hotel", description: "Portland — 79 affected — Large Layoff - 10 or more workers" },
+{ date: "2020-03-14", title: "Unified Natural Foods, Inc. (UNFI)", description: "Milwaukie — 280 affected — Permanent closure" },
+{ date: "2020-03-17", title: "Regal - Tigard", description: "Tigard — 68 affected — Other" },
+{ date: "2020-03-17", title: "Benihana", description: "Beaverton — 57 affected — Reduction" },
+{ date: "2020-03-18", title: "Stanford's - Portland Seafood Company", description: "Portland — 44 affected — Permanent closure" },
+{ date: "2020-03-18", title: "Mr Cooper - Beaverton", description: "Beaverton — 301 affected — Permanent closure" },
+{ date: "2020-03-19", title: "Oksenholt Hospitality Company ", description: "Lincoln City, Bend — 111 affected — Large Layoff - 10 or more workers" },
+{ date: "2020-03-19", title: "Deschutes Brewery - HQ", description: "Bend — 89 affected — Reduction" },
+{ date: "2020-03-19", title: "Salon DeLange", description: "Eugene — 14 affected — Large Layoff - 10 or more workers" },
+{ date: "2020-03-19", title: "Powell's City of Books", description: "Portland — 389 affected — Large Layoff - 10 or more workers" },
+{ date: "2020-03-20", title: "Embassy Suites Portland-Downtown", description: "Portland — 70 affected — Large Layoff - 10 or more workers" },
+{ date: "2020-03-23", title: "Bright Wood", description: "Madras, Redmond — 211 affected — Large Layoff - 10 or more workers" },
+{ date: "2020-03-23", title: "RLK Co. Timberline Lodge", description: "Government Camp — 471 affected — Reduction" },
+{ date: "2020-03-24", title: "SP+", description: "Portland — 89 affected — Reduction" },
+{ date: "2020-03-26", title: "Beaverton Toyota", description: "Beaverton — 78 affected — Reduction" },
+{ date: "2020-03-27", title: "FXI Inc", description: "Portland — 77 affected — Permanent closure" },
+{ date: "2020-03-27", title: "Philips - Neurology Solutions", description: "Eugene — 60 affected — Permanent closure" },
+{ date: "2020-03-30", title: "Ahern Rentals", description: "Portland — 1 affected — Reduction" },
+{ date: "2020-04-01", title: "moovel North America", description: "Portland — 22 affected — Large Layoff - 10 or more workers" },
+{ date: "2020-04-06", title: "EVRAZ - Portland", description: "Portland — 232 affected — Reduction" },
+{ date: "2020-04-13", title: "PCC Structurals ", description: "Portland, Redmond, Clackamas — 986 affected — Large Layoff - 10 or more workers" },
+{ date: "2020-04-14", title: "Hertz - PDX", description: "Portland — 67 affected — Large Layoff - 10 or more workers" },
+{ date: "2020-04-16", title: "TBS, Inc - Portland", description: "Portland — 22 affected — Permanent closure" },
+{ date: "2020-04-16", title: "Delivery Force - DPD 1 - Portland", description: "Portland — 78 affected — Permanent closure" },
+{ date: "2020-04-25", title: "Concordia University", description: "Portland — 1012 affected — Permanent closure" },
+{ date: "2020-04-30", title: "Enterprise Holdings ", description: "Tualatin, Portland — 32 affected — Reduction" },
+{ date: "2020-05-01", title: "Multnomah Athletic Club", description: "Portland — 635 affected — Large Layoff - 10 or more workers" },
+{ date: "2020-05-01", title: "arauco", description: "Eugene — 84 affected — Permanent closure" },
+{ date: "2020-05-15", title: "DAKINE", description: "Hood River — 39 affected — Permanent closure" },
+{ date: "2020-05-18", title: "Meggitt - Oregon Inc", description: "Mcminnville — 118 affected — Large Layoff - 10 or more workers" },
+{ date: "2020-06-01", title: "Benson Hotel", description: "Portland — 81 affected — Reduction" },
+{ date: "2020-06-01", title: "Nordstrom - Clackamas Town Center", description: "Happy Valley — 189 affected — Permanent closure" },
+{ date: "2020-06-01", title: "The Portland Clinic", description: "Portland — 618 affected — Reduction" },
+{ date: "2020-06-08", title: "EVRAZ - Portland", description: "Portland — 65 affected — Reduction" },
+{ date: "2020-06-19", title: "SAGE", description: "Portland — 226 affected — Large Layoff - 10 or more workers" },
+{ date: "2020-06-30", title: "Hampton Inn & Suites - Portland", description: "Portland — 41 affected — Reduction" },
+{ date: "2020-07-06", title: "arauco - Albany ", description: "Albany — 75 affected — Reduction" },
+{ date: "2020-07-22", title: "Vesta ", description: "Lake Oswego — 20 affected — Permanent closure" },
+{ date: "2020-07-31", title: "Pioneer Pacific College", description: "Portland — 131 affected — Permanent closure" },
+{ date: "2020-07-31", title: "TBS, Inc - Portland", description: "Portland — 30 affected — Reduction" },
+{ date: "2020-08-01", title: "Levy Premium Foodservice...LLC", description: "Portland — 54 affected — Reduction" },
+{ date: "2020-08-12", title: "Continuum Global Solutions, LLC", description: "Portland — 255 affected — Permanent closure" },
+{ date: "2020-08-31", title: "The Coca -Cola Company", description: "Portland — 30 affected — Permanent closure" },
+{ date: "2020-09-01", title: "LAIKA", description: "Hillsboro — 50 affected — Large Layoff - 10 or more workers" },
+{ date: "2020-09-18", title: "PF Chang's", description: "Hillsboro, Eugene — 150 affected — Other" },
+{ date: "2020-09-24", title: "American Queen Steamboat Company ", description: "New Albany, IN — 250 affected — Large Layoff - 10 or more workers" },
+{ date: "2020-09-29", title: "The Bay Company - Portland", description: "Tigard — 414 affected — Other" },
+{ date: "2020-09-30", title: "DoubleTree - Hilton Portland", description: "Portland — 59 affected — Reduction" },
+{ date: "2020-09-30", title: "Bon Appetit", description: "Portland — 394 affected — Other" },
+{ date: "2020-10-01", title: "LSG Group - Sky Chefs, Inc", description: "Portland — 193 affected — Large Layoff - 10 or more workers" },
+{ date: "2020-10-01", title: "Alaska Airlines - Portland Internationa", description: "Portland — 277 affected — Reduction" },
+{ date: "2020-10-01", title: "Nike", description: "Beaverton — 1200 affected — Reduction" },
+{ date: "2020-10-01", title: "United - PDX", description: "Portland — 122 affected — Reduction" },
+{ date: "2020-10-15", title: "HMSHost", description: "Portland — 51 affected — Reduction" },
+{ date: "2020-11-02", title: "LAGS Medical Center - Salem", description: "Salem — 4 affected — Small Layoff  1 – 10 workers" },
+{ date: "2020-11-02", title: "LAGS Medical Center - Portland", description: "Portland — 7 affected — Small Layoff  1 – 10 workers" },
+{ date: "2020-11-05", title: "PGE - Boardman", description: "Boardman — 22 affected — Permanent closure" },
+{ date: "2020-11-06", title: "Marriott Portland Downtown Waterfront ", description: "Portland — 145 affected — Reduction" },
+{ date: "2020-11-08", title: "Dave & Buster's", description: "Happy Valley — 84 affected — Reduction" },
+{ date: "2020-12-07", title: "ATI Albany Operations", description: "Albany — 211 affected — Permanent closure" },
+{ date: "2020-12-21", title: "SYUFY Enterprises - VillaSport", description: "Beaverton — 59 affected — Reduction" },
+{ date: "2020-12-31", title: "Adventist Health - Tillamook", description: "Tillamook — 9 affected — Reduction" },
+{ date: "2021-01-01", title: "Boise Cascade - Elgin Plywood Facility", description: "Elgin — 229 affected — Permanent closure" },
+{ date: "2021-01-15", title: "Providence", description: "Portland — 182 affected — Other" },
+{ date: "2021-01-18", title: "Villasport", description: "Beaverton — 66 affected — Reduction" },
+{ date: "2021-01-18", title: "Macy's Inc", description: "Portland — 83 affected — Permanent closure" },
+{ date: "2021-02-15", title: "NPL - Central Point - Grants Pass", description: "Grants Pass — 67 affected — Permanent closure" },
+{ date: "2021-03-15", title: "Southwest Airlines", description: "Portland — 85 affected — Large Layoff - 10 or more workers" },
+{ date: "2021-04-25", title: "PERFORMANT", description: "Grants Pass — 91 affected — Reduction" },
+{ date: "2021-05-31", title: "DSU-Peterbuilt & GMC Inc", description: "Portland — 260 affected — Other" },
+{ date: "2021-06-01", title: "Thriftbooks - Portland Processing Cente", description: "Portland — 70 affected — Permanent closure" },
+{ date: "2021-06-11", title: "Simple", description: "Portland — 180 affected — Permanent closure" },
+{ date: "2021-08-31", title: "Aramark", description: "Portland — 402 affected — Permanent closure" },
+{ date: "2021-09-30", title: "4 Leaf LLC", description: "Portland — 63 affected — Permanent closure" },
+{ date: "2021-09-30", title: "Mentor Oregon", description: "Portland — 177 affected — Permanent closure" },
+{ date: "2021-09-30", title: "SunPower", description: "Hillsboro — 181 affected — Permanent closure" },
+{ date: "2021-10-13", title: "Lifeways - Umatilla County", description: "Pendleton — 100 affected — Permanent closure" },
+{ date: "2021-12-01", title: "Eclipse Senior Living Support Center", description: "Lake Oswego — 171 affected — Permanent closure" },
+{ date: "2021-12-31", title: "Hematology Oncology Associates PC", description: "Medford — 95 affected — Permanent closure" },
+{ date: "2022-02-08", title: "Peloton", description: "Portland — 54 affected — Permanent closure" },
+{ date: "2022-02-28", title: "GP Downs LLC dba The Flying Lark", description: "Grants Pass — 269 affected — Permanent closure" },
+{ date: "2022-04-01", title: "Boyd Corporation", description: "Portland — 40 affected — Permanent closure" },
+{ date: "2022-08-26", title: "Sulzer", description: "Portland — 63 affected — Permanent closure" },
+{ date: "2022-09-11", title: "RR Donnelley", description: "Medford — 97 affected — Permanent closure" },
+{ date: "2022-10-22", title: "Columbia Steel Casting Co., Inc.", description: "Portland  — 225 affected — Permanent closure" },
+{ date: "2022-10-31", title: "Dr. Martens Airway USA, LLC - Anchor Park Distribution Center", description: "Portland — 71 affected — Permanent closure" },
+{ date: "2022-11-01", title: "DENNIS Uniform", description: "Portland  — 71 affected — Large Layoff - 10 or more workers" },
+{ date: "2022-11-04", title: "Tegra, DBA Latitudes LLC", description: "Portland — 48 affected — Permanent closure" },
+{ date: "2022-12-12", title: "Laird Superfood, Inc", description: "Sisters — 46 affected — Large Layoff - 10 or more workers" },
+{ date: "2022-12-16", title: "Beauty Systems Group, LLC, DBA CosmoPro", description: "Clackamas — 60 affected — Large Layoff - 10 or more workers" },
+{ date: "2023-03-21", title: "Greenbrier Gunderson LLC Railcar Manufacturing Operations", description: "Portland — 101 affected — Large Layoff - 10 or more workers" },
+{ date: "2023-05-12", title: "Blount Fine Foods", description: "Portland — 198 affected — Permanent closure" },
+{ date: "2023-05-31", title: "Security Industry Specialists, Inc. Client Facility", description: "Beaverton — 150 affected — Permanent closure" },
+{ date: "2023-06-02", title: "Walmart Store #2552 and #5899", description: "Portland  — 580 affected — Permanent closure" },
+{ date: "2023-06-28", title: "Makita U.S.A., Inc.", description: "Portland — 6 affected — Permanent closure" },
+{ date: "2023-06-29", title: "Aimbridge Employee Service Corp AKA Val", description: "Eugene — 62 affected — Large Layoff - 10 or more workers" },
+{ date: "2023-07-08", title: "Cascades Tissue Group - St Helens Paper", description: "St. Helens — 45 affected — Large Layoff - 10 or more workers" },
+{ date: "2023-07-21", title: "Owens-Brockway Glass Container Inc.", description: "Portland — 81 affected — Reduction" },
+{ date: "2023-07-28", title: "Cascades Tissue Group - Scappoose Conve", description: "Scappoose — 88 affected — Permanent closure" },
+{ date: "2023-09-01", title: "Marquis Spas", description: "Independence — 115 affected — Permanent closure" },
+{ date: "2023-09-06", title: "PBS West, LLC", description: "Corvallis — 5 affected — Large Layoff - 10 or more workers" },
+{ date: "2023-10-14", title: "BOISE CASCADE ELGIN PLYWOOD MILL       ", description: "ELGIN                          — 1 affected — Other" },
+{ date: "2023-10-14", title: "Cascades Tissue Group - St Helens Paper", description: "St. Helens — 72 affected — Permanent closure" },
+{ date: "2023-11-03", title: "KeHE Distributors Inc. DC-25 Portland Distribution Center", description: "Portland — 101 affected — Large Layoff - 10 or more workers" },
+{ date: "2023-12-15", title: "Yelloh -  Central Point", description: "Central Point, Eugene, Salem, Tualitin — 32 affected — Permanent closure" },
+{ date: "2023-12-20", title: "Peace Health", description: "Eugene — 463 affected — Permanent closure" },
+{ date: "2023-12-23", title: "Tree Top Medford Plant", description: "Medford — 74 affected — Permanent closure" },
+{ date: "2023-12-30", title: "Target T3281 Store", description: "Portland — 40 affected — Permanent closure" },
+{ date: "2023-12-30", title: "Target T3358 Store", description: "Portland — 56 affected — Permanent closure" },
+{ date: "2023-12-30", title: "Target T3381 Store", description: "Portland — 62 affected — Permanent closure" },
+{ date: "2023-12-31", title: "American Nursery Services, Inc. ", description: "Newberg — 25 affected — Permanent closure" },
+{ date: "2024-01-03", title: "Rite Aid Wilsonville Distribution Center", description: "Wilsonville — 136 affected — Permanent closure" },
+{ date: "2024-01-31", title: "Matheson Flight Extensions Portland - Site", description: "Portland — 62 affected — Permanent closure" },
+{ date: "2024-02-15", title: "Interfor U.S. Inc Philomath Mill", description: "Philomath — 100 affected — Large Layoff - 10 or more workers" },
+{ date: "2024-03-01", title: "Wieden + Kennedy", description: "Portland — 87 affected — Reduction" },
+{ date: "2024-03-31", title: "Penske Logistics RNDC", description: "Eugene, Portland, Bend, Medford — 78 affected — Permanent closure" },
+{ date: "2024-04-05", title: "Wells Fargo Bank N.A ", description: "Hillsboro — 305 affected — Reduction" },
+{ date: "2024-04-19", title: "UPS Portland Day Sort", description: "Portland — 350 affected — Large Layoff - 10 or more workers" },
+{ date: "2024-05-05", title: "Adventist Health of Tillamook", description: "Tillamook — 22 affected — Reduction" },
+{ date: "2024-05-21", title: "Bornstein Seafoods, Inc - Newport Facil", description: "Newport — 50 affected — Permanent closure" },
+{ date: "2024-06-28", title: "Plexus Corp.", description: "Portland — 75 affected — Large Layoff - 10 or more workers" },
+{ date: "2024-06-28", title: "NIKE, Inc.", description: "Beaverton — 740 affected — Reduction" },
+{ date: "2024-06-30", title: "Multnomah University", description: "Portland — 88 affected — Large Layoff - 10 or more workers" },
+{ date: "2024-06-30", title: "Grace ", description: "Albany — 95 affected — Permanent closure" },
+{ date: "2024-07-10", title: "Lignetics", description: "Cascade Locks — 8 affected — Reduction" },
+{ date: "2024-08-02", title: "Campbell Soup Supply Company, LLC", description: "Tualatin — 120 affected — Large Layoff - 10 or more workers" },
+{ date: "2024-08-09", title: "Willamette Falls Paper Company", description: "West Linn — 158 affected — Large Layoff - 10 or more workers" },
+{ date: "2024-10-19", title: "DENNIS Uniform", description: "Portland  — 111 affected — Large Layoff - 10 or more workers" },
+{ date: "2024-11-15", title: "Intel Corporation", description: "Aloha, Hillsboro — 1300 affected — Large Layoff - 10 or more workers" },
+{ date: "2024-11-20", title: "Cabinet Door Service", description: "Salem — 60 affected — Large Layoff - 10 or more workers" },
+{ date: "2024-11-25", title: "Salesforce, Inc.", description: "Hillsboro — 150 affected — Permanent closure" },
+{ date: "2024-12-14", title: "True Value Company, L.L.C.", description: "Springfield — 98 affected — Permanent closure" },
+{ date: "2024-12-20", title: "Cornerstone Building Brands", description: "Tualatin — 76 affected — Permanent closure" },
+{ date: "2024-12-27", title: "Hazelnut Growers of Oregon", description: "Aurora — 69 affected — Permanent closure" },
+{ date: "2024-12-28", title: "Wells Fargo Bank N.A ", description: "Hillsboro,  — 151 affected — Large Layoff - 10 or more workers" },
+{ date: "2024-12-31", title: "Principal Service Solutions", description: "Hillsboro — 205 affected — Large Layoff - 10 or more workers" },
+{ date: "2024-12-31", title: "Misfits Markets, Inc. ", description: "Clackamas — 64 affected — Permanent closure" },
+{ date: "2025-01-07", title: "Overhead Door Corporation", description: "Portland — 49 affected — Permanent closure" },
+{ date: "2025-01-17", title: "The Boeing Company - Oregon Location", description: "Portland — 50 affected — Reduction" },
+{ date: "2025-01-31", title: "Campbell Soup Supply Company, LLC", description: "Tualatin — 10 affected — Large Layoff - 10 or more workers" },
+{ date: "2025-02-07", title: "Albertsons Store 0515", description: "Roseburg — 87 affected — Permanent closure" },
+{ date: "2025-02-08", title: "Natural Fiber Welding, Inc. ", description: "Peoria, IL — 90 affected — Reduction" },
+{ date: "2025-02-18", title: "Portland - Site", description: "Portland — 96 affected — Permanent closure" },
+{ date: "2025-02-19", title: "Vimo, Inc. dba GetInsured", description: "Mountain View, CA — 429 affected — Reduction" },
+{ date: "2025-03-10", title: "Advance Auto Parts ", description: "Portland, Sandy, Milwaukie, Gresham, Beaverton, Hillsboro — 185 affected — Permanent closure" },
+{ date: "2025-03-18", title: "Macy's - Salem Center", description: "Salem — 56 affected — Permanent closure" },
+{ date: "2025-04-22", title: "Sambanova Systems", description: "Portand — 16 affected — Large Layoff - 10 or more workers" },
+{ date: "2025-05-25", title: "Baker City Safeway Store 4381", description: "Baker City — 82 affected — Permanent closure" },
+{ date: "2025-05-30", title: "ESS Tech, Inc.", description: "Wilsonville — 195 affected — Permanent closure" },
+{ date: "2025-05-31", title: "Smurfit Westrock Company Portland, Oregon Facility", description: "Portland — 72 affected — Permanent closure" },
+{ date: "2025-06-06", title: "Tongue Point Job Corps Center", description: "Astoria — 168 affected — Large Layoff - 10 or more workers" },
+{ date: "2025-06-26", title: "Adobe inc. Portland Facility", description: "Portland — 47 affected — Large Layoff - 10 or more workers" },
+{ date: "2025-06-30", title: "PIVOT Job Corps Center Facility", description: "Portland  — 12 affected — Permanent closure" },
+{ date: "2025-06-30", title: "Springdale Job Corps Center", description: "Troutdale — 77 affected — Permanent closure" },
+{ date: "2025-06-30", title: "Jeld Wen Chiloquin Facility", description: "Chiloquin — 128 affected — Permanent closure" },
+{ date: "2025-06-30", title: "Lignetics, Inc. - Cascade Locks Facilit", description: "Cascade Locks — 11 affected — Temporary Layoff" },
+{ date: "2025-06-30", title: "Navajo Incorprated, Portland Facility", description: "Portland — 11 affected — Large Layoff - 10 or more workers" },
+{ date: "2025-06-30", title: "UPS", description: "Atlanta, GA — 244 affected — Temporary Layoff" },
+{ date: "2025-07-01", title: "Portland Safeway Store 0505 ", description: "Portland — 87 affected — Permanent closure" },
+{ date: "2025-07-15", title: "Intel", description: "Aloha, Hillsboro — 2392 affected — Reduction" },
+{ date: "2025-07-28", title: "Powin LLC", description: "Tualitin — 96 affected — Large Layoff - 10 or more workers" },
+
+    ];
+
+    const timelineContainer = document.getElementById("timelineContainer");
+    const jobCounter = document.getElementById("jobCounter");
+    const loadMoreButton = document.getElementById("loadMore");
+    const searchInput = document.getElementById("searchInput");
+    const yearFilter = document.getElementById("yearFilter");
+    const typeFilter = document.getElementById("typeFilter");
+
+    let observerTotal = 0;
+    const viewedItems = new Set();
+    let itemsLoaded = 0;
+    const pageSize = 20;
+    let filteredData = [];
+
+    function updateCounter(count) {
+      jobCounter.textContent = count.toLocaleString();
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        const el = entry.target;
+        if (entry.isIntersecting && !viewedItems.has(el)) {
+          const jobs = parseInt(el.dataset.jobs);
+          observerTotal += jobs;
+          viewedItems.add(el);
+          updateCounter(observerTotal);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    function renderItems() {
+      const items = filteredData.slice(itemsLoaded, itemsLoaded + pageSize);
+      items.forEach(event => {
+        const item = document.createElement("div");
+        item.className = "timeline-item";
+        const formattedDate = new Date(event.date).toLocaleDateString('en-US');
+        const match = event.description.match(/(\d+) affected/);
+        const jobCount = match ? parseInt(match[1]) : 0;
+        item.dataset.jobs = jobCount;
+        item.innerHTML = `<div class="timeline-content"><h4>${formattedDate} - ${event.title}</h4><p>${event.description}</p></div>`;
+        timelineContainer.appendChild(item);
+        observer.observe(item);
+      });
+      itemsLoaded += pageSize;
+      if (itemsLoaded >= filteredData.length) loadMoreButton.style.display = 'none';
+    }
+
+    function applyFilters() {
+      const query = searchInput.value.toLowerCase();
+      const year = yearFilter.value;
+      const type = typeFilter.value;
+      filteredData = timelineData.filter(event => {
+        const matchesQuery = event.title.toLowerCase().includes(query) || event.description.toLowerCase().includes(query);
+        const matchesYear = !year || new Date(event.date).getFullYear().toString() === year;
+        const matchesType = !type || event.description.toLowerCase().includes(type.toLowerCase());
+        return matchesQuery && matchesYear && matchesType;
+      });
+      timelineContainer.innerHTML = '';
+      itemsLoaded = 0;
+      renderItems();
+    }
+
+    loadMoreButton.addEventListener("click", renderItems);
+    searchInput.addEventListener("input", applyFilters);
+    yearFilter.addEventListener("change", applyFilters);
+    typeFilter.addEventListener("change", applyFilters);
+
+    function initializeFilters() {
+      const years = new Set();
+      const types = new Set();
+      timelineData.forEach(event => {
+        years.add(new Date(event.date).getFullYear());
+        const typeMatch = event.description.match(/— (.*?)$/);
+        if (typeMatch) types.add(typeMatch[1]);
+      });
+      [...years].sort().forEach(y => {
+        const option = document.createElement("option");
+        option.value = y;
+        option.textContent = y;
+        yearFilter.appendChild(option);
+      });
+      [...types].sort().forEach(t => {
+        const option = document.createElement("option");
+        option.value = t;
+        option.textContent = t;
+        typeFilter.appendChild(option);
+      });
+    }
+
+    initializeFilters();
+    applyFilters();
+  </script>
+</body>
+</html>
